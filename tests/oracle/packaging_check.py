@@ -21,6 +21,9 @@ from pathlib import Path
 
 from workdir import PROJECT, fresh
 
+sys.path.insert(0, str(PROJECT / "packaging"))
+from stamp import version_at  # noqa: E402
+
 APP = "ca.ngwnn.DrAudiofile"
 DESKTOP = PROJECT / "packaging/desktop"
 ICONS = PROJECT / "assets/icon"
@@ -195,18 +198,20 @@ def test_stamp(work):
     check("the release is committed", result.returncode == 0 and not git("status", "--porcelain"),
           result.stdout + result.stderr)
     when = int(git("log", "-1", "--format=%ct"))
-    shown = run("date", "-u", "-d", f"@{when}", "+%Y.%m.%d%H%M").stdout.strip()
+    shown = run("date", "-u", "-d", f"@{when}", "+%Y.%-m.%-d%H%M").stdout.strip()
     version = tomllib.loads((clone / "Cargo.toml").read_text())["package"]["version"]
     locked = {package["name"]: package["version"]
               for package in tomllib.loads((clone / "Cargo.lock").read_text())["package"]}["draudio"]
-    check("its version is its own time, as Cargo takes it", version == locked
-          and [int(part) for part in version.split(".")] == [int(part) for part in shown.split(".")]
-          and not re.search(r"\.0\d", version), (version, locked, shown))
-    check("people are shown it with its zeros", git("log", "-1", "--format=%s") == f"Release {shown}"
+    check("its version is its own time", version == locked == shown, (version, locked, shown))
+    check("its tag is its version", git("tag", "--points-at", "HEAD") == f"v{shown}", git("tag"))
+    check("and so are its message and the metadata's release", git("log", "-1", "--format=%s") == f"Release {shown}"
           and f'<release version="{shown}" timestamp="{when}"/>'
           in (clone / f"packaging/desktop/{APP}.metainfo.xml").read_text())
     check("only the three files with a version in them changed",
           len(git("show", "--name-only", "--format=", "HEAD").splitlines()) == 3)
+    early = {1799140020: "2027.1.50907", 1803859200: "2027.3.10000", 1823126820: "2027.10.100007"}
+    check("a time early in a month or a day is one Cargo takes too",
+          {when: version_at(when) for when in early} == early, [version_at(when) for when in early])
     result = run("cargo", "metadata", "--locked", "--offline", "--no-deps", "--format-version=1", cwd=clone)
     check("Cargo takes it", result.returncode == 0, result.stderr)
     if shutil.which("appstreamcli"):

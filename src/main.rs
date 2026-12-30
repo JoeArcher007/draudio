@@ -65,7 +65,7 @@ mod tui;
 
 #[derive(Parser)]
 #[command(
-    version = draudio::version::shown(),
+    version,
     about = "Dr. Audiofile: checks that music files are whole and genuine, and writes their \
              ReplayGain tags by each format's standard. The audio itself is never changed, but \
              for cue-medic's cutting of disc images into tracks",

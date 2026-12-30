@@ -116,8 +116,8 @@ when.
   newer release passes the battery. `tests/distros/run.py` tests a release on seven systems in
   containers; when a system fails, look at the tests' own tools first. Building from source takes
   Rust 1.91 (`rust-version`). **The version** is the release commit's time in UTC,
-  `yyyy.mm.ddhhmm`: `packaging/stamp.py` makes that commit, only when asked for a release, and
-  everything shown takes it from `version::shown`, never `CARGO_PKG_VERSION`. The application ID,
+  `yyyy.m.dhhmm`, and reads the same everywhere, its tag being `v` and the version:
+  `packaging/stamp.py` makes that commit and tag, only when asked for a release. The application ID,
   `ca.ngwnn.DrAudiofile`, can't change once it's out. The icon keeps to `assets/icon/README.md`, and
   `tests/oracle/packaging_check.py WORK` checks all of this.
 - **The ReplayGain spec** is now the "Revised ReplayGain specification", a proposal marked under

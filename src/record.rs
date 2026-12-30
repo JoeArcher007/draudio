@@ -50,7 +50,7 @@ pub struct Basis {
 impl Basis {
     pub fn new(rsgain: &str, settings: &Settings) -> io::Result<Basis> {
         Ok(Basis {
-            draudio: crate::version::shown().to_string(),
+            draudio: env!("CARGO_PKG_VERSION").to_string(),
             rsgain: rsgain.to_string(),
             settings: settings.fingerprint()?,
             flac: None,

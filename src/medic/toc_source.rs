@@ -781,7 +781,7 @@ fn fetch_answer(url: &str) -> Result<Answer, String> {
             &LARGEST.to_string(),
             // MusicBrainz asks every program to name itself.
             "--user-agent",
-            &format!("draudio/{}", crate::version::shown()),
+            concat!("draudio/", env!("CARGO_PKG_VERSION")),
             "--write-out",
             "\n%{http_code}",
             "--",

@@ -134,7 +134,7 @@ fn opening(text: &mut String, heading: &str, what: &str, more: Option<&str>, rec
     }
     text.push_str(&format!(
         "By Dr. Audiofile {}. Run record: {}\n",
-        crate::version::shown(),
+        env!("CARGO_PKG_VERSION"),
         record_name(record)
     ));
 }

@@ -21,5 +21,4 @@ pub mod text;
 pub mod tools;
 pub mod undo;
 pub mod values;
-pub mod version;
 pub mod xdg;

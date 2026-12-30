@@ -2270,13 +2270,14 @@ of them, and is tested on several.
   and verdict is the same: compare graphs from one build with graphs from the same build. And its
   memory allocator is slower than glibc's with many threads, which didn't show: `check` and
   `inspect` of the test albums with 16 threads took the same time.
-- **The version is the release commit's time** in UTC, `yyyy.mm.ddhhmm`, as `2026.11.171430`: it
-  only ever rises, and reads as the moment it was made. Cargo takes three numbers with no leading
-  zeros, so `Cargo.toml` has `2026.1.50907` for what everyone is shown as `2026.01.050907`
-  (`src/version.rs`), and the two sort the same. A commit can't hold a time it hasn't been made at,
-  so `packaging/stamp.py` takes the minute it is, writes it into `Cargo.toml`, `Cargo.lock` and the
-  AppStream metadata, and commits them dated that minute. `release.py` says so if it's building any
-  other commit, since that calls itself by an earlier release's version.
+- **The version is the release commit's time** in UTC, `yyyy.m.dhhmm`: `2027.1.50907` was made on
+  5 January 2027 at 09:07. It only ever rises, and reads as the moment it was made. It's the same
+  text everywhere, in `Cargo.toml`, `draudio --version`, the tarballs, the AppStream metadata and,
+  after a `v`, the Git tag. Cargo refuses numbers with leading zeros, so the month and day have none;
+  the time keeps its own, since the day comes before it. A commit can't hold a time it hasn't been
+  made at, so `packaging/stamp.py` takes the minute it is, writes it into `Cargo.toml`, `Cargo.lock`
+  and the AppStream metadata, commits them dated that minute, and tags the commit. `release.py` says
+  so if it's building any other commit, since that calls itself by an earlier release's version.
 - **The tarball**, `draudio-VERSION-ARCH-linux.tar.gz` beside `SHA256SUMS`, holds the program,
   `install.sh`, the README and LICENSE, a man page for `draudio` and one for each command,
   completions for bash, zsh and fish, and in `licences/` the notices of every crate built in

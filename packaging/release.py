@@ -25,7 +25,7 @@ import tarfile
 import tomllib
 from pathlib import Path
 
-from stamp import shown, version_at
+from stamp import version_at
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parent
@@ -83,10 +83,9 @@ def tarball(path, root, files, when):
 
 def main():
     out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else PROJECT / "target/dist"
-    cargo_version = tomllib.loads((PROJECT / "Cargo.toml").read_text())["package"]["version"]
-    version = shown(cargo_version)
+    version = tomllib.loads((PROJECT / "Cargo.toml").read_text())["package"]["version"]
     revision, when, changed = commit()
-    if cargo_version != version_at(when):
+    if version != version_at(when):
         print(f"NOTE: {revision} isn't a release commit, which packaging/stamp.py makes: this build calls itself "
               f"{version} all the same, so don't hand it out", flush=True)
     if changed:
