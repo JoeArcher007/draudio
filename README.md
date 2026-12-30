@@ -8,6 +8,12 @@ itself is never changed, except by CUE Medic, which cuts disc images into tracks
 brought up to date on the way: ID3 becomes v2.4, and ID3v1, Lyrics3 and MusicMatch tags come off
 once what they hold has moved into the real tags.
 
+![The library on the left, and on the right one album's report, with each ReplayGain tag's old and new value](docs/screenshots/review.png)
+
+| Lossy audio in a FLAC | A damaged file |
+|---|---|
+| ![A spectrogram of a FLAC made from an MP3, with a dashed line where its frequencies stop dead at 16.8 kHz](docs/screenshots/lossy.png) | ![A spectrogram with a striped gap where 21.3 seconds of audio are missing](docs/screenshots/damaged.png) |
+
 - **Standards first**: uppercase keys, one entry per tag, and RFC 7845 `R128_*` tags for Opus.
 - **TUI** (`draudio`, or `draudio FOLDER`): pick albums from an artist ▸ album tree, *Calculate*,
   review each tag's old → new value, then *Save*. It opens on your Music folder, writes through the

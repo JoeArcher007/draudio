@@ -13,6 +13,7 @@ import itertools
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tomllib
@@ -85,6 +86,16 @@ def test_standards():
     else:
         print("  skip  appstreamcli isn't installed")
     text = metainfo.read_text()
+    pictures = {p.name for p in (PROJECT / "docs/screenshots").glob("*.png")}
+    shown = set(re.findall(r"/main/docs/screenshots/([^<]+)</image>", text))
+    check("the metadata shows every screenshot there is, and no other", pictures and shown == pictures,
+          (sorted(shown), sorted(pictures)))
+    in_readme = set(re.findall(r"\]\(docs/screenshots/([^)]+)\)", (PROJECT / "README.md").read_text()))
+    check("and so does the README", in_readme == pictures, sorted(in_readme))
+    # A PNG's width and height are the first things in it, after its signature and IHDR's header.
+    sizes = {p.name: struct.unpack(">II", p.read_bytes()[16:24]) for p in (PROJECT / "docs/screenshots").glob("*.png")}
+    check("every screenshot is the size the metadata says", set(sizes.values()) == {(1600, 900)}
+          and text.count('width="1600" height="900"') == len(sizes), sizes)
     check("the metadata names the menu entry and the program", f">{APP}.desktop<" in text
           and "<binary>draudio</binary>" in text and f"<id>{APP}</id>" in text)
 

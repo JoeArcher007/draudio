@@ -31,6 +31,21 @@
   <url type="homepage">https://github.com/JoeArcher007/draudio</url>
   <url type="bugtracker">https://github.com/JoeArcher007/draudio/issues</url>
   <url type="vcs-browser">https://github.com/JoeArcher007/draudio</url>
+  <!-- Taken by packaging/screenshots.py. -->
+  <screenshots>
+    <screenshot type="default">
+      <caption>Review each tag's old and new value before anything is written</caption>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/JoeArcher007/draudio/main/docs/screenshots/review.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Lossy audio passed off as lossless stops dead at 16.8 kHz</caption>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/JoeArcher007/draudio/main/docs/screenshots/lossy.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>See exactly where a damaged file has lost its audio</caption>
+      <image type="source" width="1600" height="900">https://raw.githubusercontent.com/JoeArcher007/draudio/main/docs/screenshots/damaged.png</image>
+    </screenshot>
+  </screenshots>
   <launchable type="desktop-id">ca.ngwnn.DrAudiofile.desktop</launchable>
   <provides>
     <binary>draudio</binary>

@@ -2290,6 +2290,10 @@ of them, and is tested on several.
   specification has it, because a desktop's `$PATH` needn't have `~/.local/bin`. It claims no file
   types or folders, or it could become what opens them. The metadata's type is
   `desktop-application`, since software centres leave out most `console-application`s.
+- **The screenshots** (`docs/screenshots`) are taken by `packaging/screenshots.py`, in a real terminal
+  on a display of its own, so they can be taken again whenever the TUI changes. FFmpeg makes their
+  music out of arithmetic, with made-up names, in a home folder that's nobody's, so they show
+  nothing of anyone's. Its faults are real: what the pictures say is what draudio found.
 - **The icon** (`assets/icon`) is a terminal whose prompt runs into a heartbeat that ends in a note,
   flat, with a one-colour `-symbolic` version. Every shape has at least 7:1 with the screen behind
   it, WCAG 2's AAA level for text, though WCAG asks only 3:1 of graphics; and since nobody knows

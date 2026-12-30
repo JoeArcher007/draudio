@@ -26,8 +26,6 @@ bash, zsh and fish, a menu entry, AppStream metadata and an icon, the notices of
 in, and an installer (`docs/SPEC.md` §11), tested on seven systems in containers. Its version is the
 release commit's time. Still to come:
 
-- **Screenshots in the AppStream metadata**, which need a public address to be at. Flathub takes no
-  application without them.
 - **Flatpak**: it would carry its own rsgain, flac and FFmpeg at the newest releases, which most
   distributions don't have yet. It needs access to the music (`--filesystem`), keeps settings and
   state in `~/.var/app` rather than `~/.config` and `~/.local/state`, and is run with `flatpak run`
