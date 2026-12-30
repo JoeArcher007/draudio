@@ -1,0 +1,33 @@
+# An example of the draudio-tests.toml that goes at the top of a test data folder. It says which of
+# the folder's albums each oracle script uses, so that the project never names anyone's music
+# (tests/oracle/workdir.py reads it, docs/SPEC.md §8 describes the folder). Paths are relative to
+# the folder it's in: copy this there and point each at albums of your own.
+
+# An album of FLACs ripped track by track, beside its EAC log, which has a CRC for every track
+# (riplog_check, cue_check). cue_check needs at least 31 tracks, each a whole number of sectors.
+eac_rip = "music/Paper Lanterns/Second Wind"
+
+# An album of FLACs beside its dBpoweramp log (riplog_check).
+dbpoweramp_rip = "music/Brackish/Lowlands"
+
+# A folder of FLACs under music/, at least three (scan_check takes its first two, safety_check its
+# first three). compare_check needs at least five, 16-bit stereo at 44.1 kHz, in one folder.
+flac_album = "music/Brackish"
+
+# What safety_check writes to, one folder of each kind: FLAC (the first), MP3, M4A and Ogg Vorbis.
+safety_albums = [
+    "music/Brackish",
+    "mp3/Bright Harbor/Where the Tide Goes Out",
+    "m4a/Cog/Spare Parts",
+    "ogg/vorbis/Brackish",
+]
+
+# What tui_check drives the TUI over: FLAC, M4A and MP3.
+tui_albums = [
+    "music/Brackish",
+    "m4a/Cog/Spare Parts",
+    "mp3/Bright Harbor/Where the Tide Goes Out",
+]
+
+# An MP3 that's damaged, in a folder of at least ten MP3s (terminal_check draws its graph).
+damaged_mp3 = "mp3/Bright Harbor/Where the Tide Goes Out/08. Loose Wire.mp3"

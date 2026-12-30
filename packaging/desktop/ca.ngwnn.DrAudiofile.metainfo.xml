@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>ca.ngwnn.DrAudiofile</id>
+  <name>Dr. Audiofile</name>
+  <summary>Give your music files a check-up</summary>
+  <metadata_license>0BSD</metadata_license>
+  <project_license>0BSD AND OFL-1.1</project_license>
+  <developer id="ca.ngwnn">
+    <name>ngwnn</name>
+  </developer>
+  <description>
+    <p>
+      Dr. Audiofile looks deep inside your music files, finds what's wrong with them, and writes
+      ReplayGain tags the way each format's specification calls for, so that your players use them.
+      It runs in a terminal, with the keyboard or the mouse.
+    </p>
+    <ul>
+      <li>Finds damaged, cut-off and silent files, and lossy audio passed off as lossless</li>
+      <li>Measures each album and writes its ReplayGain tags, once you've seen what will change</li>
+      <li>Proves tracks bit for bit against the log of the CD rip they came from</li>
+      <li>Compares two copies of an album, sample for sample</li>
+      <li>Cuts disc images into tracks by their CUE sheets, and heals tracks a splitter cut badly</li>
+      <li>Draws spectrograms, on the screen or beside each file</li>
+      <li>Undoes any run, and leaves every file whole through a crash or a power cut</li>
+    </ul>
+    <p>
+      It reads and tags FLAC, MP3, M4A, Ogg Vorbis, Opus, Speex, WAV, AIFF, WavPack, Monkey's
+      Audio, Musepack and TAK. It needs rsgain, flac and FFmpeg.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/JoeArcher007/draudio</url>
+  <url type="bugtracker">https://github.com/JoeArcher007/draudio/issues</url>
+  <url type="vcs-browser">https://github.com/JoeArcher007/draudio</url>
+  <launchable type="desktop-id">ca.ngwnn.DrAudiofile.desktop</launchable>
+  <provides>
+    <binary>draudio</binary>
+  </provides>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>console</control>
+  </supports>
+  <branding>
+    <color type="primary" scheme_preference="light">#5eead4</color>
+    <color type="primary" scheme_preference="dark">#0d1117</color>
+  </branding>
+  <content_rating type="oars-1.1"/>
+  <!-- packaging/stamp.py adds each release at the top. -->
+  <releases>
+  </releases>
+</component>

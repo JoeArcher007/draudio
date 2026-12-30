@@ -1,0 +1,11 @@
+/target
+__pycache__/
+
+# Each developer's own instructions for Claude Code
+CLAUDE.local.md
+
+# What Dr. Audiofile writes beside music, should it ever be pointed at a folder in here
+draudio-heal-report.txt
+*-spectrograph.png
+.draudio-*
+Wounded audio/

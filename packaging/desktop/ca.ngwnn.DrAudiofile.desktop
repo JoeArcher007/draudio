@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dr. Audiofile
+GenericName=Music File Checker
+Comment=Check that music files are whole and genuine, and write their ReplayGain tags
+Exec=draudio
+Icon=ca.ngwnn.DrAudiofile
+Terminal=true
+Categories=AudioVideo;Audio;AudioVideoEditing;ConsoleOnly;
+Keywords=music;audio;replaygain;loudness;volume;tags;flac;mp3;check;damaged;rip;cue;spectrogram;

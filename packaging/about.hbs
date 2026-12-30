@@ -1,0 +1,16 @@
+Dr. Audiofile is built from the Rust crates below, each under its own licence, given in full.
+Dr. Audiofile itself is under the Zero-Clause BSD licence (LICENSE), and GNU Unifont, which is
+built in too, under the SIL Open Font License 1.1 (unifont-OFL-1.1.txt).
+
+{{#each overview}}
+  {{{name}}}: {{count}} crate(s)
+{{/each}}
+{{#each licenses}}
+
+================================================================================
+{{{name}}}
+Used by:{{#each used_by}} {{crate.name}} {{crate.version}}{{#unless @last}},{{/unless}}{{/each}}
+--------------------------------------------------------------------------------
+
+{{{text}}}
+{{/each}}

@@ -1,0 +1,13 @@
+# The image release builds are made in: Rust and its musl targets, so the program carries its C
+# library inside it and runs on any Linux, and cargo-about for the notices of the crates built in.
+# packaging/release.py builds it and runs it; nothing here touches the machine it's built on.
+FROM docker.io/library/rust:1.99.1-slim-trixie
+
+RUN rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl \
+    && cargo install --locked --features cli cargo-about@0.9.3 \
+    && rm -rf /usr/local/cargo/registry
+
+# Both targets link with Rust's own lld: no crate builds C, so no cross C compiler is needed, and
+# musl's start files and libc come with the targets.
+ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld \
+    CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER=rust-lld

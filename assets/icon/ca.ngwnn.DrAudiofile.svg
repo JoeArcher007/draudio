@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Dr. Audiofile</title>
+  <!-- A white frame round a near-black screen, so one of the two shows on any background. -->
+  <rect x="4" y="12" width="120" height="104" rx="18" fill="#fff"/>
+  <rect x="11" y="19" width="106" height="90" rx="11" fill="#0d1117"/>
+  <!-- The prompt. -->
+  <path d="M23 52L35 64L23 76" fill="none" stroke="#ffd166" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- A heartbeat that ends in a note. -->
+  <g fill="none" stroke="#5eead4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 68H50L58 42L69 92L76 72H82"/>
+    <path d="M94 74V38C97 47 108 49 105 65"/>
+  </g>
+  <ellipse cx="87" cy="74" rx="10" ry="8" fill="#5eead4"/>
+</svg>
