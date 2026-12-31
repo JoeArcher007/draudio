@@ -71,22 +71,28 @@ icons_changed() {
 # bin. Quoted as the Desktop Entry spec has it: a backslash before a character that's special in
 # quotes, every backslash doubled again since the value is a string, and a percent sign doubled.
 # GLib looks for the program before it halves those, so a path with one is given to env to run.
-menu_entry() {
-    program=$prefix/bin/draudio awk '
-        function quoted(path, out, at, c) {
-            for (at = 1; at <= length(path); at++) {
-                c = substr(path, at, 1)
-                if (c == "\\") out = out "\\\\\\\\"
-                else if (c == "\"" || c == "`" || c == "$") out = out "\\\\" c
-                else if (c == "%") out = out "%%"
-                else out = out c
-            }
-            return (path ~ /%/ ? "env " : "") "\"" out "\""
-        }
-        $0 == "Exec=draudio" { $0 = "Exec=" quoted(ENVIRON["program"]) }
-        { print }
-    ' "$here/desktop/$app.desktop"
-}
+# In the shell alone, since a small system may have no awk, and byte by byte, since a path needn't be
+# text: in a subshell, so that only this is in the C locale.
+menu_entry() (
+    LC_ALL=C
+    rest=$prefix/bin/draudio
+    quoted=
+    env=
+    while [ -n "$rest" ]; do
+        char=${rest%"${rest#?}"}
+        rest=${rest#?}
+        case $char in
+            \\) quoted=$quoted'\\\\' ;;
+            \" | \` | \$) quoted=$quoted'\\'$char ;;
+            %) quoted=$quoted%% env='env ' ;;
+            *) quoted=$quoted$char ;;
+        esac
+    done
+    while IFS= read -r line; do
+        [ "$line" != Exec=draudio ] || line="Exec=$env\"$quoted\""
+        printf '%s\n' "$line"
+    done < "$here/desktop/$app.desktop"
+)
 
 if [ "$remove" = yes ]; then
     if [ ! -f "$installed" ]; then

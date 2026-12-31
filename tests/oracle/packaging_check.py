@@ -163,6 +163,21 @@ def test_install(work):
         left = [path for path in prefix.rglob("*") if path.is_file()]
         check(f"{name}: taken out again, and nothing else", result.returncode == 0 and left == [kept], left)
 
+    # Everything install.sh may run. Not awk, which a small system can be without.
+    tools = work / "tools"
+    tools.mkdir()
+    for tool in ("sh", "cut", "dirname", "id", "install", "mktemp", "rm", "rmdir", "touch"):
+        (tools / tool).symlink_to(shutil.which(tool))
+    # A name in an old encoding, whose last byte bash would take together with what follows it.
+    prefix = work / os.fsdecode(b"caf\xe9 \xe9\\ 5%")
+    result = subprocess.run([tools / "sh", release / "install.sh", "--prefix", prefix], capture_output=True,
+                            env={**os.environ, "PATH": str(tools)}, timeout=60)
+    check("with none but the plainest tools there, it installs", result.returncode == 0, result.stderr)
+    entry = prefix / f"share/applications/{APP}.desktop"
+    program = os.fsencode(f"{prefix}/bin/draudio").replace(b"\\", b"\\" * 4).replace(b"%", b"%%")
+    check("and a folder's name that isn't text is in the menu entry byte for byte", entry.is_file()
+          and b'\nExec=env "' + program + b'"\n' in entry.read_bytes(), entry.is_file() and entry.read_bytes()[:400])
+
 
 def test_stamp(work):
     print("stamp.py's release commit, in a clone")
