@@ -500,7 +500,7 @@ dependencies = [
 
 [[package]]
 name = "draudio"
-version = "0.1.0"
+version = "2026.12.310154"
 dependencies = [
  "chardetng",
  "clap",

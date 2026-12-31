@@ -62,5 +62,6 @@
   <content_rating type="oars-1.1"/>
   <!-- packaging/stamp.py adds each release at the top. -->
   <releases>
+    <release version="2026.12.310154" timestamp="1798682040"/>
   </releases>
 </component>
