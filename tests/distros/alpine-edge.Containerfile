@@ -7,6 +7,6 @@ COPY build-mac.sh /
 RUN sh /build-mac.sh
 
 FROM docker.io/library/alpine:edge
-RUN apk add --no-cache python3 py3-mutagen flac ffmpeg rsgain wavpack tmux acl coreutils findutils \
+RUN apk add --no-cache python3 py3-mutagen flac ffmpeg rsgain wavpack curl tmux acl coreutils findutils \
         btrfs-progs util-linux-misc libstdc++
 COPY --from=mac /usr/local/bin/mac /usr/local/bin/mac

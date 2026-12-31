@@ -136,7 +136,9 @@ Dr. Audiofile runs three programs, which have to be the newest releases or newer
 [FFmpeg](https://ffmpeg.org/) 9.0. Fedora 45, Debian sid and Alpine edge package all three. Arch
 and openSUSE Tumbleweed package flac and FFmpeg, and rsgain is in the AUR and openSUSE's
 `multimedia:apps`. Debian 13 and Ubuntu 26.04 have older rsgain and FFmpeg, which Dr. Audiofile
-won't use. `draudio settings` says which copies it finds, and whether they'll do.
+won't use. `draudio settings` says which copies it finds, and whether they'll do. CUE Medic also needs
+[curl](https://curl.se/), but only when you ask it to look a disc up with `--musicbrainz` or
+`--accuraterip`.
 
 To build it yourself, with Rust 1.91 or newer:
 
@@ -168,7 +170,7 @@ which judge Dr. Audiofile's work with other readers, such as FFmpeg and mutagen,
 every awkward moment. Nothing writes to the test folder, and at the end the battery proves that it,
 your settings, and your state are as they were. The work folder has to be empty, or one the battery
 made, since what's in it is deleted. It needs Python 3.11 or newer with mutagen, and rsgain, flac,
-FFmpeg, `mac`, `wavpack` and tmux:
+FFmpeg, `mac`, `wavpack`, curl and tmux:
 [`tests/distros/fedora-45.Containerfile`](tests/distros/fedora-45.Containerfile) lists the packages.
 Real terminals are tested too where GNOME Shell, foot and Ghostty are installed, unless
 `--no-terminals` leaves them out. A real-file test can run on its own, such as
