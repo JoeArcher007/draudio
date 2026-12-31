@@ -1075,6 +1075,11 @@ which can't be seen. Navidrome only takes art from `cover.*`, `folder.*` and `fr
 `album`, `cover`, `default`, `folder` and `poster`, so these aren't mistaken for album art, and
 Picard's `move_additional_files` pattern moves them with their albums.
 
+A graph's top is half the file's sample rate, the highest frequency the file can hold: 22.05 kHz at
+44.1 kHz, 48 kHz at 96 kHz. One scale for every file would leave a black band over a CD rip that looks
+just like a lossy encoder's cut-off. Loud, bright music reaches the top edge and can look cut off
+there, so the README and the help for `--graphs` say it isn't.
+
 `graphs.width` and `graphs.height` (§1) size every graph, from `scan` and `inspect` alike. The
 margins stay the same, so everything added goes to the plot, and the ticks on both axes get closer
 as there's room for them. A plot over 1,024 rows tall gets a longer FFT, doubling as the rows outgrow

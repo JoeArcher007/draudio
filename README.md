@@ -99,6 +99,10 @@ once what they hold has moved into the real tags.
 - **A close look at any file** (`draudio inspect`): everything measured about it, and with `--graphs
   FOLDER` a spectrogram that marks any audio that's missing. `draudio scan --graphs` saves one
   beside each file as it tags, as `<name>-spectrograph.png`. Settings choose their size in pixels.
+  **A graph of a CD rip ends at 22 kHz, and nothing is missing above that**: digital audio can only
+  hold frequencies up to half its sample rate, so a 44.1 kHz file stops at 22.05 kHz and a 96 kHz
+  file at 48 kHz. Loud, bright music can run right into the top edge. What does suggest a lossy
+  source is sound that stops dead below the top, with black above it.
 - **Everything in one run**: `draudio scan --graphs --inspect -v PATH` checks and listens to every
   file, tags it, draws its graph beside it, and reports on it, all from one reading of the audio.
 

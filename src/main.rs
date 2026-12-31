@@ -164,8 +164,9 @@ enum Command {
     /// Listen to files: what's in them, how far their frequencies reach. Only reads music, so it's
     /// safe anywhere
     Inspect {
-        /// Draw a spectrogram of each file into this folder. The [graphs] settings choose their
-        /// size
+        /// Draw a spectrogram of each file into this folder. Each goes up to half the file's sample
+        /// rate, the highest frequency it can hold: 22.05 kHz for a 44.1 kHz file, so nothing is
+        /// cut off there. The [graphs] settings choose their size
         #[arg(long)]
         graphs: Option<PathBuf>,
         /// Files to read at once. Defaults to one per CPU
@@ -276,8 +277,9 @@ enum Command {
         #[arg(long)]
         resume: bool,
         /// Draw a graph beside each file as <name>-spectrograph.png, replacing the last one.
-        /// Albums that get skipped don't get any, and neither does a dry run. The [graphs]
-        /// settings choose their size
+        /// Each goes up to half the file's sample rate, the highest frequency it can hold: 22.05
+        /// kHz for a 44.1 kHz file, so nothing is cut off there. Albums that get skipped don't get
+        /// any, and neither does a dry run. The [graphs] settings choose their size
         #[arg(long)]
         graphs: bool,
         /// Also report what `inspect` finds in each file: its sound, how far it's proved whole,
