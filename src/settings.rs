@@ -1363,11 +1363,11 @@ pub fn write_file(path: &Path, text: &str, fresh: bool) -> io::Result<()> {
 
 // Picard.
 
-/// Where Picard keeps its settings, most likely first: its own folder in `$XDG_CONFIG_HOME`, then
-/// the ones Flatpak and Snap give it.
+/// Where Picard keeps its settings, most likely first: its folder in the desktop's
+/// `$XDG_CONFIG_HOME`, then the ones Flatpak and Snap give it.
 pub fn picard_ini_paths() -> Vec<PathBuf> {
     let mut paths = Vec::new();
-    paths.extend(xdg::config_home().map(|dir| dir.join("MusicBrainz").join("Picard.ini")));
+    paths.extend(xdg::desktop_config_home().map(|dir| dir.join("MusicBrainz").join("Picard.ini")));
     if let Some(home) = xdg::home() {
         paths.push(home.join(".var/app/org.musicbrainz.Picard/config/MusicBrainz/Picard.ini"));
         paths.push(home.join("snap/picard/current/.config/MusicBrainz/Picard.ini"));

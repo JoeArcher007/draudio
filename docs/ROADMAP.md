@@ -26,10 +26,8 @@ bash, zsh and fish, a menu entry, AppStream metadata and an icon, the notices of
 in, and an installer (`docs/SPEC.md` §11), tested on seven systems in containers. Its version is the
 release commit's time. Still to come:
 
-- **Flatpak**: it would carry its own rsgain, flac and FFmpeg at the newest releases, which most
-  distributions don't have yet. It needs access to the music (`--filesystem`), keeps settings and
-  state in `~/.var/app` rather than `~/.config` and `~/.local/state`, and is run with `flatpak run`
-  unless its wrapper is on `$PATH`. A Flatpak copy and a native copy keep separate journals, so they
-  wouldn't take turns with a file as two native copies do.
+- **The Flatpak in a release**: it builds and passes its check on x86_64 (`docs/SPEC.md` §11), and
+  still needs an aarch64 build, a place in the release steps, and a way to update by itself, such as
+  a Flatpak repository of its own.
 - **Native packages** that pull in rsgain, flac and FFmpeg: an `.rpm` and a `.deb` from the static
   build, a Fedora COPR, and an AUR package.

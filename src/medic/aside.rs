@@ -125,7 +125,7 @@ fn trash_for(path: &Path) -> Result<Trash, String> {
     let dev = fs::metadata(&parent)
         .map_err(|error| error.to_string())?
         .dev();
-    if let Some(data) = xdg::data_home()
+    if let Some(data) = xdg::desktop_data_home()
         && device_of(&data) == Some(dev)
     {
         let dir = data.join("Trash");

@@ -109,7 +109,7 @@ mpv adds 5 dB to R128 values on that assumption, so `REPLAYGAIN_*` tags written 
 every track equally and neither ever hits clipping protection, so -23 is only 5 dB quieter.
 
 **Import from Picard** is a convenience for people moving over. It reads the first Picard.ini
-it finds: `$XDG_CONFIG_HOME/MusicBrainz/Picard.ini`, since Picard's Qt follows XDG, then
+it finds: the desktop's `$XDG_CONFIG_HOME/MusicBrainz/Picard.ini`, since Picard's Qt follows XDG, then
 Flatpak's `~/.var/app/org.musicbrainz.Picard/config/MusicBrainz/Picard.ini`, then Snap's
 `~/snap/picard/current/.config/MusicBrainz/Picard.ini`, and says if it saw more than one. The
 file is Qt INI: Picard 3 keeps the plugin's options in
@@ -1229,6 +1229,11 @@ rsgain unusable, 130 = interrupted. A second Ctrl-C quits at once, and the journ
 15. **All of it**: `tests/oracle/battery.py TESTDATA WORK` runs clippy, the unit tests, the
    real-music tests with and without tidying, and every check above that runs on local copies, then
    proves the test data, the user's settings and the user's state folders were never touched.
+16. **The Flatpak**: `tests/oracle/flatpak_check.py TESTDATA FLATPAK WORK` installs it for a user whose
+   home folder is in WORK, and has `check`, `scan` and `undo` leave copied albums byte for byte as
+   the native program leaves them. The tools it brings have to be new enough, its menu entry has to
+   start it, a name that isn't text has to get through, and an image CUE Medic cuts has to land in
+   the desktop's trash and come back. The battery doesn't run it, since it needs a Flatpak built.
 
 ## 9. Audio health
 
@@ -2158,7 +2163,8 @@ The old audio is the image and its CUE sheet, or the bad split. Once every new t
 **`cue_medic.replaced` decides**:
 
 - **`trash`, the default**, uses the freedesktop.org Trash, as a file manager would.
-  - A file on the home folder's filesystem goes to the home trash. Any other goes to `.Trash/<uid>`
+  - A file on the home folder's filesystem goes to the home trash, which is the desktop's even when
+    Dr. Audiofile is a Flatpak (§11). Any other goes to `.Trash/<uid>`
     (if `.Trash` is a sticky folder that isn't a link) or to `.Trash-<uid>`, at the top of the
     file's own filesystem.
   - That makes it a rename, never a copy over a network.
@@ -2330,6 +2336,21 @@ of them, and is tested on several.
   FFmpeg leaves out, as all but Fedora leave out libfdk_aac, which isn't free software, is a
   `skip` listed under that system, never a pass. Each container runs with `--init`, as a system
   has, so a TUI whose terminal is closed is collected rather than left a zombie that looks alive.
+- **The Flatpak** (`packaging/flatpak.py`, from the manifest in `packaging/flatpak`) is for systems
+  whose rsgain or FFmpeg is too old. It holds the static program out of the release tarball, not
+  another build of it, with FFmpeg 9.0.3 and an rsgain 3.8 built with that, since the runtime's own
+  FFmpeg is 8.1. flac 1.5.0 and curl are the runtime's. It's built in a container, as a release is.
+  - It can reach every file the user can (`--filesystem=host`, `/tmp` and gvfs's shares), since music
+    can be anywhere, and the network, for CUE Medic's lookups. The sandbox is there to bring the
+    right tools, not to keep Dr. Audiofile from files.
+  - Its settings, run records and journal are its own, in `~/.var/app/ca.ngwnn.DrAudiofile`, as
+    Flatpak has it. So a Flatpak copy and a native one don't take turns with a file, or undo each
+    other's runs: use one or the other.
+  - The trash, the Music folder and Picard's settings are the desktop's. Flatpak points
+    `$XDG_CONFIG_HOME` and `$XDG_DATA_HOME` at its own folders, so those three are found by
+    `$HOST_XDG_CONFIG_HOME` and `$HOST_XDG_DATA_HOME`, or the defaults where the desktop sets
+    neither. A trash in the Flatpak's own folder is one no file manager shows.
+  - It's one file to download, and doesn't update by itself. Flathub takes no console software.
 - **Building from source takes Rust 1.91 or newer**, `rust-version` in `Cargo.toml`, so an older
   cargo says so before it starts. It's Dr. Audiofile's own code that needs it, for
   `Path::with_added_extension` (1.91) and `File::lock` (1.89), and not a crate: checked by

@@ -3,6 +3,10 @@
 //! system-wide ones in `$XDG_CONFIG_DIRS`, and run records and the undo journal in
 //! `$XDG_STATE_HOME`. draudio keeps nothing of its own in a cache or data folder, but CUE Medic
 //! uses the home trash, which the Trash spec puts in `$XDG_DATA_HOME`.
+//!
+//! A Flatpak gets base directories of its own, in `~/.var/app`. draudio's own files belong there,
+//! but the trash, the Music folder and Picard's settings are the desktop's, so they're looked for
+//! where the desktop has them.
 
 use std::ffi::OsString;
 use std::fs::DirBuilder;
@@ -29,9 +33,27 @@ pub fn state_home() -> Option<PathBuf> {
     base(std::env::var_os("XDG_STATE_HOME"), ".local/state")
 }
 
-/// `$XDG_DATA_HOME`, or `~/.local/share`.
-pub fn data_home() -> Option<PathBuf> {
-    base(std::env::var_os("XDG_DATA_HOME"), ".local/share")
+/// The desktop's `$XDG_CONFIG_HOME`, or `~/.config`, even from inside a Flatpak.
+pub fn desktop_config_home() -> Option<PathBuf> {
+    base(desktops("XDG_CONFIG_HOME"), ".config")
+}
+
+/// The desktop's `$XDG_DATA_HOME`, or `~/.local/share`, even from inside a Flatpak.
+pub fn desktop_data_home() -> Option<PathBuf> {
+    base(desktops("XDG_DATA_HOME"), ".local/share")
+}
+
+fn desktops(name: &str) -> Option<OsString> {
+    outside(name, |name| std::env::var_os(name))
+}
+
+/// A variable as it is outside any Flatpak draudio is in. Flatpak, which sets `$FLATPAK_ID`, puts
+/// its own folder in the variable and keeps the desktop's as `$HOST_XDG_...`, if it had one.
+fn outside(name: &str, var: impl Fn(&str) -> Option<OsString>) -> Option<OsString> {
+    match var("FLATPAK_ID") {
+        Some(_) => var(&format!("HOST_{name}")),
+        None => var(name),
+    }
 }
 
 /// `~/.local/bin`, where the spec puts a user's own programs. It has no variable.
@@ -39,11 +61,11 @@ pub fn bin_home() -> Option<PathBuf> {
     Some(home()?.join(".local/bin"))
 }
 
-/// The user's Music folder: `XDG_MUSIC_DIR` in `$XDG_CONFIG_HOME/user-dirs.dirs`, as xdg-user-dirs
-/// writes it, or else `~/Music` if that's there.
+/// The user's Music folder: `XDG_MUSIC_DIR` in the desktop's `$XDG_CONFIG_HOME/user-dirs.dirs`, as
+/// xdg-user-dirs writes it, or else `~/Music` if that's there.
 pub fn music_dir() -> Option<PathBuf> {
     let home = home()?;
-    let listed = config_home()
+    let listed = desktop_config_home()
         .and_then(|config| std::fs::read(config.join("user-dirs.dirs")).ok())
         .and_then(|text| music_in(&text, &home));
     listed.or_else(|| Some(home.join("Music")).filter(|music| music.is_dir()))
@@ -112,6 +134,36 @@ pub fn create_dir(dir: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_flatpak_looks_for_the_desktops_folders_outside_itself() {
+        let seen = |vars: &'static [(&str, &str)]| {
+            outside("XDG_DATA_HOME", |name| {
+                let (_, value) = vars.iter().find(|(known, _)| *known == name)?;
+                Some(OsString::from(value))
+            })
+        };
+        assert_eq!(
+            seen(&[
+                ("FLATPAK_ID", "an.app"),
+                ("XDG_DATA_HOME", "/home/someone/.var/app/an.app/data"),
+                ("HOST_XDG_DATA_HOME", "/data"),
+            ]),
+            Some("/data".into())
+        );
+        // The desktop never set one, so it's the default, and never the Flatpak's own.
+        assert_eq!(
+            seen(&[
+                ("FLATPAK_ID", "an.app"),
+                ("XDG_DATA_HOME", "/home/someone/.var/app/an.app/data"),
+            ]),
+            None
+        );
+        assert_eq!(
+            seen(&[("XDG_DATA_HOME", "/data"), ("HOST_XDG_DATA_HOME", "/no")]),
+            Some("/data".into())
+        );
+    }
 
     #[test]
     fn the_music_folder_is_read_the_way_xdg_user_dirs_writes_it() {

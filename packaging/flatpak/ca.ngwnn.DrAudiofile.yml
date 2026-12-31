@@ -1,0 +1,88 @@
+# Dr. Audiofile as a Flatpak, with rsgain and FFmpeg new enough to use. packaging/flatpak.py builds it.
+#
+# The runtime has flac 1.5.0, TagLib and fmt, but its FFmpeg is 8.1, so FFmpeg comes with it, and
+# rsgain is built with that one.
+id: ca.ngwnn.DrAudiofile
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: draudio
+
+finish-args:
+  # Music can be anywhere: a home folder, another disk, a network share.
+  - --filesystem=host
+  # What's in /tmp isn't part of `host`, and a path there would look as if it weren't there.
+  - --filesystem=/tmp
+  # Shares a file manager has opened.
+  - --filesystem=xdg-run/gvfs
+  # `draudio cue-medic` looks discs up online, only when asked to.
+  - --share=network
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /lib/cmake
+  - /share/ffmpeg
+  - '*.a'
+  - '*.la'
+
+# flatpak-builder puts each module's licence in /app/share/licenses.
+modules:
+  # Every decoder and demuxer of its own, so it judges a file as a distribution's FFmpeg does. No
+  # part under the GPL is turned on, so it's LGPL 2.1 or later. Nothing is found by itself, so what's
+  # built doesn't depend on what the SDK holds.
+  - name: ffmpeg
+    config-opts:
+      - --disable-autodetect
+      - --enable-zlib
+      - --enable-shared
+      - --disable-static
+      - --disable-doc
+      - --disable-ffplay
+      - --disable-ffprobe
+      - --disable-network
+      - --disable-avdevice
+      - --disable-debug
+    sources:
+      - type: archive
+        url: https://ffmpeg.org/releases/ffmpeg-9.0.3.tar.xz
+        sha256: ca9648b3add91f598ae8fecdddc18d8e58adc210efff22fd14a3ed39664aa7da
+
+  - name: libebur128
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+      - -DCMAKE_INSTALL_LIBDIR=lib
+      - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+    sources:
+      - type: archive
+        url: https://github.com/jiixyj/libebur128/archive/refs/tags/v1.2.6.tar.gz
+        sha256: baa7fc293a3d4651e244d8022ad03ab797ca3c2ad8442c43199afe8059faa613
+
+  - name: inih
+    buildsystem: meson
+    config-opts:
+      - -Dwith_INIReader=false
+    sources:
+      - type: archive
+        url: https://github.com/benhoyt/inih/archive/refs/tags/r63.tar.gz
+        sha256: 5d7967de62c5bfdc4f9f5ab06ce44c9e498bae021c7dac5792c0696e76aa9963
+
+  - name: rsgain
+    buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=Release
+    sources:
+      - type: archive
+        url: https://github.com/complexlogic/rsgain/archive/refs/tags/v3.8.tar.gz
+        sha256: 6fb484d9af613167d54fbea60ae647ac1e7baa28b3a9ee4fdfe421601878dfea
+
+  # The static program and everything else in the release tarball, which packaging/flatpak.py unpacks
+  # here: the same program the tarball installs, not another build of it.
+  - name: draudio
+    buildsystem: simple
+    build-commands:
+      - sh ./install.sh --prefix /app
+    sources:
+      - type: dir
+        path: draudio
