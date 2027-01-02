@@ -154,7 +154,7 @@ class Tui:
         it yet, a zombie, isn't: a container whose first process is Python never collects one."""
         try:
             stat = Path(f"/proc/{self.pid}/stat").read_text()
-        except FileNotFoundError:
+        except (FileNotFoundError, ProcessLookupError):  # gone before it was opened, or before it was read
             return False
         return stat[stat.rindex(")") + 2] != "Z"
 
