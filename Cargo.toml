@@ -1,6 +1,6 @@
 [package]
 name = "draudio"
-version = "2026.12.310154"
+version = "2027.1.20202"
 edition = "2024"
 rust-version = "1.91"
 description = "Dr. Audiofile: checks that music files are whole and genuine, and writes their ReplayGain tags by each format's standard"
