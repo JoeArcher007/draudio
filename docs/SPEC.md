@@ -1233,7 +1233,10 @@ rsgain unusable, 130 = interrupted. A second Ctrl-C quits at once, and the journ
    home folder is in WORK, and has `check`, `scan` and `undo` leave copied albums byte for byte as
    the native program leaves them. The tools it brings have to be new enough, its menu entry has to
    start it, a name that isn't text has to get through, and an image CUE Medic cuts has to land in
-   the desktop's trash and come back. The battery doesn't run it, since it needs a Flatpak built.
+   the desktop's trash and come back. On x86_64 it checks an aarch64 Flatpak under QEMU, in a
+   container, against the x86_64 program, which is no test of real ARM hardware. FFmpeg's MP3 decoder
+   rounds differently on ARM, so there a peak may be one 16-bit step (1/32768) out, and nothing else.
+   The battery doesn't run it, since it needs a Flatpak built.
 
 ## 9. Audio health
 
@@ -2339,7 +2342,13 @@ of them, and is tested on several.
 - **The Flatpak** (`packaging/flatpak.py`, from the manifest in `packaging/flatpak`) is for systems
   whose rsgain or FFmpeg is too old. It holds the static program out of the release tarball, not
   another build of it, with FFmpeg 9.0.3 and an rsgain 3.8 built with that, since the runtime's own
-  FFmpeg is 8.1. flac 1.5.0 and curl are the runtime's. It's built in a container, as a release is.
+  FFmpeg is 8.1. flac 1.5.0 and curl are the runtime's. It's built in a container, as the tarballs are.
+  - `release.py` makes one for each architecture once the tarballs are done, and `SHA256SUMS` covers all
+    four files. The aarch64 one is built under QEMU, which the machine is never told of: since Linux
+    6.7 rootless containers have a binfmt_misc of their own, and the build stops if it would be the
+    machine's.
+    Unlike the tarballs, a Flatpak isn't promised to be the same bytes each time.
+  - Before a release goes out, `tests/oracle/flatpak_check.py` has to pass on both (§8).
   - It can reach every file the user can (`--filesystem=host`, `/tmp` and gvfs's shares), since music
     can be anywhere, and the network, for CUE Medic's lookups. The sandbox is there to bring the
     right tools, not to keep Dr. Audiofile from files.

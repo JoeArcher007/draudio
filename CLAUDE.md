@@ -55,8 +55,8 @@ when.
 - **`draudio settings`** (§1), and everything else kept, follows the XDG Base Directory spec
   through `src/xdg.rs`, with new folders 0700. An edit changes one line and is read back, and the
   file is put back if the settings then don't load.
-- **Releases** (§11): a static program for x86_64 and aarch64 in a tarball, built by
-  `packaging/release.py`.
+- **Releases** (§11): a static program for x86_64 and aarch64, each in a tarball and a Flatpak, built
+  by `packaging/release.py`. `tests/oracle/flatpak_check.py` checks the Flatpaks.
 
 ## Working on it
 

@@ -21,13 +21,12 @@ The TUI is built (`docs/SPEC.md` §7), with the mouse, undo, and the selections 
 
 ## Packaging
 
-A release is a static program for x86_64 and aarch64 in a tarball, with man pages, completions for
-bash, zsh and fish, a menu entry, AppStream metadata and an icon, the notices of everything built
-in, and an installer (`docs/SPEC.md` §11), tested on seven systems in containers. Its version is the
-release commit's time. Still to come:
+A release is a static program for x86_64 and aarch64, each in a tarball and a Flatpak, with man
+pages, completions for bash, zsh and fish, a menu entry, AppStream metadata and an icon, the notices
+of everything built in, and an installer (`docs/SPEC.md` §11), tested on seven systems in containers.
+Its version is the release commit's time. Still to come:
 
-- **The Flatpak in a release**: it builds and passes its check on x86_64 (`docs/SPEC.md` §11), and
-  still needs an aarch64 build, a place in the release steps, and a way to update by itself, such as
-  a Flatpak repository of its own.
+- **A Flatpak that updates by itself**: a release has one for x86_64 and one for aarch64
+  (`docs/SPEC.md` §11), but each is a file to download again. It takes a Flatpak repository of its own.
 - **Native packages** that pull in rsgain, flac and FFmpeg: an `.rpm` and a `.deb` from the static
   build, a Fedora COPR, and an AUR package.

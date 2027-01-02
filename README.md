@@ -152,10 +152,10 @@ cd draudio
 cargo install --path .
 ```
 
-Or run `packaging/release.py` for the tarballs, built in a container with podman. With those,
-`packaging/flatpak.py` builds a Flatpak that brings its own rsgain, flac and FFmpeg, for systems whose
-copies are too old. Install it with `flatpak install --user FILE`, and run it with `flatpak run
-ca.ngwnn.DrAudiofile`.
+Or run `packaging/release.py` on x86_64 for everything a release has, built in containers with podman:
+the tarballs, and for each a Flatpak that brings its own rsgain, flac and FFmpeg, for systems whose
+copies are too old. Install one with `flatpak install --user FILE`, and run it with `flatpak run
+ca.ngwnn.DrAudiofile`. `--no-flatpak` makes the tarballs alone.
 
 ## Testing
 

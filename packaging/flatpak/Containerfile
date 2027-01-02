@@ -1,8 +1,10 @@
-# The image the Flatpak is built in: flatpak-builder, and what it checks the metadata with.
+# The image the Flatpaks are built in: flatpak-builder, what it checks the metadata with, and QEMU, to
+# build for aarch64 on x86_64.
 # packaging/flatpak.py builds it and runs it; nothing here touches the machine it's built on.
 FROM registry.fedoraproject.org/fedora:45
 
 RUN dnf -y --setopt=install_weak_deps=False install flatpak flatpak-builder appstream appstream-compose \
-        desktop-file-utils git-core patch xz bzip2 \
+        desktop-file-utils git-core patch xz bzip2 qemu-user-static-aarch64 \
     && dnf clean all \
     && flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+COPY emulated /usr/local/bin/emulated

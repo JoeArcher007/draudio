@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Builds Dr. Audiofile for release: a static program for x86_64 and for aarch64 (ARM64), each in a
-tarball with its man pages, shell completions, notices and an installer.
+tarball with its man pages, shell completions, notices and an installer, and in a Flatpak.
 
-    release.py [OUT]
+    release.py [OUT] [--no-flatpak]
 
 Everything is built in a container (packaging/Containerfile), so nothing on this machine changes:
 Rust and its musl targets, so the program carries its C library inside it and runs on any Linux
@@ -11,8 +11,10 @@ the build and the notices run with no network. The tarballs are the same, byte f
 same commit: files are dated by the commit, owned by root, and in order.
 
 OUT defaults to target/dist. The tarballs go there with SHA256SUMS, and are named
-draudio-VERSION-ARCH-linux.tar.gz. A release is built from the commit packaging/stamp.py makes, whose
-version is its own time: from any other, this says so, since its version is an earlier release's.
+draudio-VERSION-ARCH-linux.tar.gz. packaging/flatpak.py then makes a Flatpak from each, which
+--no-flatpak leaves out. Everything in OUT is then what to upload, once the checks in docs/SPEC.md
+§11 pass. A release is built from the commit packaging/stamp.py makes, whose version is its own time:
+from any other, this says so, since its version is an earlier release's.
 """
 
 import gzip
@@ -25,6 +27,7 @@ import tarfile
 import tomllib
 from pathlib import Path
 
+import flatpak
 from stamp import version_at
 
 HERE = Path(__file__).resolve().parent
@@ -82,7 +85,10 @@ def tarball(path, root, files, when):
 
 
 def main():
-    out = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else PROJECT / "target/dist"
+    args = [arg for arg in sys.argv[1:] if arg != "--no-flatpak"]
+    if len(args) > 1 or any(arg.startswith("-") for arg in args):
+        sys.exit(__doc__.strip())
+    out = Path(args[0]).resolve() if args else PROJECT / "target/dist"
     version = tomllib.loads((PROJECT / "Cargo.toml").read_text())["package"]["version"]
     revision, when, changed = commit()
     if version != version_at(when):
@@ -121,6 +127,9 @@ def main():
         **{f"completions/{name}": made / "completions" / name for name in shells.values()},
     }
     out.mkdir(parents=True, exist_ok=True)
+    # An earlier release's files would be taken for this one's.
+    for old in (*out.glob("draudio-*-linux.tar.gz"), *out.glob("draudio-*.flatpak")):
+        old.unlink()
     sums = []
     for arch, target in TARGETS.items():
         root = f"draudio-{version}-{arch}-linux"
@@ -130,6 +139,8 @@ def main():
         sums.append(f"{digest}  {path.name}\n")
         print(f"{path}  {path.stat().st_size / 1e6:.1f} MB  {digest[:16]}", flush=True)
     (out / "SHA256SUMS").write_text("".join(sums))
+    if "--no-flatpak" not in sys.argv:
+        flatpak.build(out)
     print(f"Built {version} from {revision}{' with changes' if changed else ''}: {out}")
 
 

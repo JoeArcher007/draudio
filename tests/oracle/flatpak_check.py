@@ -9,10 +9,18 @@ and your settings, run records and trash are never touched. The Flathub runtime 
 installed already. TESTDATA's albums (safety_albums) are copied, and the program to compare with is
 $DRAUDIO_BIN, or else this project's release build. WORK is deleted before and after, and can't be
 in /tmp, since the trash has to be on the home folder's filesystem as it is for a user.
+
+An aarch64 Flatpak on x86_64 is checked the same way in a container, under QEMU, with the runtime
+packaging/flatpak.py fetched to build it. It's compared with the x86_64 program, so $DRAUDIO_BIN has
+to be a static one, and the Flatpak has to have been built here. FFmpeg decodes MP3s with other code on
+each, which rounds differently, so there, and only there, a peak may be one 16-bit step out: the
+loudness, the gains and every other byte still have to match. That's no test of real ARM hardware.
 """
 
 import hashlib
 import os
+import platform
+import re
 import shlex
 import shutil
 import subprocess
@@ -23,6 +31,9 @@ from pathlib import Path
 from workdir import draudio, fresh, test_albums
 
 APP = "ca.ngwnn.DrAudiofile"
+PROJECT = Path(__file__).resolve().parent.parent.parent
+INSIDE = "FLATPAK_CHECK_INSIDE"
+PEAK = re.compile(rb"(replaygain_(?:track|album)_peak\0)(\d\.\d{6})", re.IGNORECASE)
 failures = []
 
 
@@ -49,6 +60,23 @@ def tree(folder):
     }
 
 
+def differ(ours, theirs, step_allowed):
+    """Which files under two folders aren't the same, where `step_allowed` lets a peak in an ID3 tag be
+    one 16-bit step out."""
+    first, second = tree(ours), tree(theirs)
+    wrong = sorted(first.keys() ^ second.keys())
+    for name in sorted(first.keys() & second.keys()):
+        if first[name] == second[name]:
+            continue
+        one, two = Path(ours, name).read_bytes(), Path(theirs, name).read_bytes()
+        peaks = [[float(peak) for _, peak in PEAK.findall(data)] for data in (one, two)]
+        # Both are rounded to 6 places, so a step can look a millionth more than it is.
+        if not (step_allowed and PEAK.sub(rb"\1", one) == PEAK.sub(rb"\1", two)
+                and all(abs(a - b) <= 1 / 32768 + 1.1e-6 for a, b in zip(*peaks, strict=True))):
+            wrong.append(name)
+    return wrong
+
+
 def both(first, second):
     """Two runs at once, since neither touches the other's files."""
     results = [None, None]
@@ -61,11 +89,34 @@ def both(first, second):
     return results
 
 
+def emulated(testdata, bundle, work):
+    """Runs this again in a container that can run the other architecture's programs."""
+    image = "localhost/draudio-flatpak-check"
+    subprocess.run(["podman", "build", "-q", "-t", image, "-f", PROJECT / "tests/oracle/flatpak_check.Containerfile",
+                    PROJECT / "tests/oracle"], check=True)
+    work = fresh(work)
+    code = subprocess.run([
+        "podman", "run", "--rm", "--init", "--privileged",
+        "-v", f"{PROJECT}:/project:ro", "-v", f"{Path(testdata).resolve()}:/testdata:ro",
+        "-v", f"{bundle}:/bundle/{bundle.name}:ro", "-v", f"{work}:/work",
+        "-v", f"{Path(draudio()).resolve()}:/usr/local/bin/draudio:ro",
+        "-v", "draudio-flatpak-runtimes:/var/lib/flatpak",
+        "-e", "DRAUDIO_BIN=/usr/local/bin/draudio", "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", INSIDE + "=1",
+        image, "emulated", "python3", "-u", "/project/tests/oracle/flatpak_check.py",
+        "/testdata", f"/bundle/{bundle.name}", "/work/check",
+    ]).returncode
+    shutil.rmtree(work)
+    sys.exit(code)
+
+
 def main():
     if len(sys.argv) != 4:
         sys.exit(__doc__)
-    data, albums = test_albums(sys.argv[1])
     bundle = Path(sys.argv[2]).resolve()
+    arch = bundle.stem.rsplit("-", 1)[-1]
+    if arch != platform.machine() and INSIDE not in os.environ:
+        emulated(sys.argv[1], bundle, sys.argv[3])
+    data, albums = test_albums(sys.argv[1])
     work = fresh(sys.argv[3])
 
     home = work / "home"
@@ -74,7 +125,7 @@ def main():
     env = {name: value for name, value in os.environ.items()
            if not name.startswith(("XDG_CONFIG", "XDG_DATA", "XDG_STATE", "XDG_CACHE", "DRAUDIO_"))}
     env |= {"HOME": str(home), "FLATPAK_USER_DIR": str(work / "installed"), "LC_ALL": "C.UTF-8"}
-    boxed = ["flatpak", "run", "--user", APP]
+    boxed = ["flatpak", "run", "--user", f"--arch={arch}", APP]
     native = [draudio()]
     own = home / ".var/app" / APP
 
@@ -94,6 +145,9 @@ def main():
     check("its icons are where desktops look", all(
         (exported / f"icons/hicolor/{icon}.svg").is_file()
         for icon in (f"scalable/apps/{APP}", f"symbolic/apps/{APP}-symbolic")))
+
+    code, said = run(["flatpak", "info", "--user", "--show-ref", APP], env)
+    check(f"it's the {arch} one", code == 0 and f"/{arch}/" in said, said)
 
     print("What it brings, and where it keeps things")
     code, said = run([*boxed, "settings"], env)
@@ -128,14 +182,16 @@ def main():
         sandbox, outside = both(([*boxed, *command, *paths["boxed"]], env),
                                 ([*native, *command, *paths["native"]], env))
         check(f"{name} ends the same way", sandbox[0] == outside[0], f"{sandbox}\n{outside}")
-        after = {kind: tree(copies[kind]) for kind in ("boxed", "native")}
-        check(f"{name} leaves the same files, byte for byte", after["boxed"] == after["native"],
-              [path for path in after["boxed"] if after["boxed"][path] != after["native"].get(path)])
+        emulating = INSIDE in os.environ
+        wrong = differ(copies["boxed"], copies["native"], step_allowed=emulating and name == "scan")
+        check(f"{name} leaves the same files, byte for byte"
+              + (", but for a step in a peak" if emulating and name == "scan" else ""), not wrong, wrong)
+        after = tree(copies["boxed"])
         # Undo puts the tags back, not the layout, so what it leaves is only held to the native run's.
         if name == "check":
-            check("and as they were", after["boxed"] == tree(copies["before"]), sandbox[1])
+            check("and as they were", after == tree(copies["before"]), sandbox[1])
         elif name == "scan":
-            check("and scan did write", after["boxed"] != tree(copies["before"]), sandbox[1])
+            check("and scan did write", after != tree(copies["before"]), sandbox[1])
     shutil.copy(flac, odd)
     code, said = run([*boxed, "check", os.fsdecode(odd)], env)
     check("a name that isn't text gets through", code == 0, said)

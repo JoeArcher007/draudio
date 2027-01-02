@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs a command in this container with aarch64 programs able to run too, through QEMU. Since Linux
+# 6.7 a user namespace has a binfmt_misc of its own, so a rootless container tells only your own
+# containers of QEMU, and only while one of them is using it. It needs --privileged, for the mount.
+set -e
+# With no user namespace, it would be the machine's own list, which this mustn't ever change.
+read -r inside outside _ < /proc/self/uid_map
+if [ "$inside" = "$outside" ]; then
+    echo "emulated: run this in a rootless container, or it would change the machine's binfmt_misc" >&2
+    exit 1
+fi
+if ! mount -t binfmt_misc binfmt_misc /proc/sys/fs/binfmt_misc; then
+    echo "emulated: a container can't have a binfmt_misc of its own here: it takes Linux 6.7 or newer" >&2
+    exit 1
+fi
+# Rootless containers share the list, so another may have put it there, or be doing so now.
+qemu=/proc/sys/fs/binfmt_misc/qemu-aarch64
+[ -e "$qemu" ] || cat /usr/lib/binfmt.d/qemu-aarch64-static.conf > /proc/sys/fs/binfmt_misc/register || [ -e "$qemu" ]
+exec "$@"
